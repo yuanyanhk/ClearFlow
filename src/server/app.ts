@@ -1,11 +1,12 @@
 import http from 'node:http';
-import os from 'node:os';
 import path from 'node:path';
 import { AiImportService, BackupService, LedgerService } from '../core/index.ts';
 import type { GoogleDriveTransport, LlmVisionTransport } from '../core/index.ts';
 import {
   GoogleDriveHttpTransport,
   OpenAiVisionTransport,
+  resolveClearFlowBackupDir,
+  resolveClearFlowDbPath,
   SqliteUnitOfWork,
 } from '../infra/index.ts';
 import { ClearFlowMcpAdapter } from '../mcp/index.ts';
@@ -56,7 +57,7 @@ function formatBaseUrl(host: string, port: number): string {
 }
 
 export function createApp(options?: CreateAppOptions): ClearFlowApp {
-  const dbPath = options?.dbPath ?? process.env.CLEARFLOW_DB_PATH ?? './data/clearflow.db';
+  const dbPath = resolveClearFlowDbPath({ dbPath: options?.dbPath });
   const host = options?.host ?? process.env.HOST ?? '127.0.0.1';
   const configuredPort = resolvePort(options?.port);
   const staticDir = options?.staticDir ?? path.resolve('dist/web');
@@ -72,13 +73,10 @@ export function createApp(options?: CreateAppOptions): ClearFlowApp {
     requireLlmConfig: !options?.llmTransport,
   });
 
-  const isMemoryDb = dbPath === ':memory:' || dbPath.startsWith('file::memory:');
-  const resolvedBackupDir =
-    options?.backupDir ??
-    process.env.CLEARFLOW_BACKUP_DIR ??
-    (isMemoryDb
-      ? path.join(os.tmpdir(), 'clearflow-memory-backups')
-      : path.join(path.dirname(path.resolve(dbPath)), 'backups'));
+  const resolvedBackupDir = resolveClearFlowBackupDir({
+    dbPath,
+    backupDir: options?.backupDir,
+  });
 
   const googleDriveTransport = options?.googleDriveTransport ?? new GoogleDriveHttpTransport();
   const backupService = new BackupService(uow, {

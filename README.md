@@ -5,7 +5,7 @@
 轻量级、本地优先的个人日常记账 Web 应用（Local-First Personal Bookkeeping Web App）。支持 **随手记 (Suishouji)** 历史 `.xlsx` 账本完整导入与多格式导出、**多模态大模型账单截图识别与待确认入账**、**分类纠偏记忆学习**，以及 **本人账户内部转账与还款对冲**。
 
 > **核心定位 / Design Philosophy**
-> - **Local-First & Zero-Friction**：单命令本地启动，所有账本数据保存在本地 SQLite 数据库（默认 `./data/clearflow.db`），不依赖云端后端。
+> - **Local-First & Zero-Friction**：单命令本地启动，所有账本数据保存在用户主目录下的本地 SQLite 数据库（默认 `~/.clearflow/clearflow.db`，即 `$HOME/.clearflow/clearflow.db`，与代码仓库隔离以防误提交个人数据），不依赖云端后端。
 > - **Pure Integer Arithmetic**：所有金额在解析与入库阶段统一转换为整数分（`amountCents`），杜绝浮点误差。
 > - **Human-in-the-Loop AI Import**：大模型识别的账单流水统一先进入「待确认清单」，不会直接污染正式账本与收支统计；用户修改分类后自动沉淀纠偏规则。
 
@@ -53,8 +53,9 @@ npm.cmd start
 |---|---|---|
 | `HOST` | `127.0.0.1` | HTTP 服务监听地址（局域网/移动端调试可设为 `0.0.0.0`） |
 | `PORT` | `3000` | HTTP 服务监听端口（测试环境可传 `0` 分配临时端口） |
-| `CLEARFLOW_DB_PATH` | `./data/clearflow.db` | 本地 SQLite 数据库文件路径 |
-| `CLEARFLOW_BACKUP_DIR` | `<db目录>/backups` | 本地快照备份 `.db` 存放目录 |
+| `CLEARFLOW_DATA_DIR` | `~/.clearflow` | 默认本地数据目录（存放数据库与快照备份，支持 `~` 展开） |
+| `CLEARFLOW_DB_PATH` | `~/.clearflow/clearflow.db` | 本地 SQLite 数据库文件路径（优先级高于 `CLEARFLOW_DATA_DIR`） |
+| `CLEARFLOW_BACKUP_DIR` | `<db目录>/backups` | 本地快照备份 `.db` 存放目录（默认 `~/.clearflow/backups`） |
 | `CLEARFLOW_MCP_TOKEN` | *(可选)* | 为 HTTP MCP 端点 `/mcp` 启用 Bearer Token 鉴权 |
 | `SUISHOUJI_SAMPLE_PATH` | *(可选)* | 指定本地随手记 `.xlsx` 样本文件路径，供实盘导入校验使用 |
 
@@ -131,14 +132,13 @@ npm.cmd run mcp
   "mcpServers": {
     "clearflow": {
       "command": "node",
-      "args": ["d:/dev/ClearFlow/src/mcp/main.ts"],
-      "env": {
-        "CLEARFLOW_DB_PATH": "d:/dev/ClearFlow/data/clearflow.db"
-      }
+      "args": ["<path-to-ClearFlow>/src/mcp/main.ts"]
     }
   }
 }
 ```
+
+> 默认自动读写 `~/.clearflow/clearflow.db`（与 `npm.cmd start` 保持一致）；如需指定自定义数据库路径，可在 `env` 中追加 `"CLEARFLOW_DB_PATH"` 或 `"CLEARFLOW_DATA_DIR"`。
 
 ### 方式二：Streamable HTTP 模式（随 `npm.cmd start` 一同提供）
 

@@ -1,37 +1,18 @@
-import os from 'node:os';
-import path from 'node:path';
 import readline from 'node:readline';
 import { AiImportService, BackupService, LedgerService } from '../core/index.ts';
 import {
   GoogleDriveHttpTransport,
   OpenAiVisionTransport,
+  resolveClearFlowBackupDir,
+  resolveClearFlowDbPath,
   SqliteUnitOfWork,
 } from '../infra/index.ts';
 import { ClearFlowMcpAdapter } from './adapter.ts';
 import { handleMcpJsonRpcMessage } from './protocol.ts';
 
-function resolveDefaultDbPath(): string {
-  const fromEnv = process.env.CLEARFLOW_DB_PATH?.trim();
-  if (fromEnv) {
-    return fromEnv;
-  }
-  return path.resolve(import.meta.dirname, '../../data/clearflow.db');
-}
-
-function resolveDefaultBackupDir(dbPath: string): string {
-  const fromEnv = process.env.CLEARFLOW_BACKUP_DIR?.trim();
-  if (fromEnv) {
-    return fromEnv;
-  }
-  const isMemory = dbPath === ':memory:' || dbPath.startsWith('file::memory:');
-  return isMemory
-    ? path.join(os.tmpdir(), 'clearflow-memory-backups')
-    : path.join(path.dirname(path.resolve(dbPath)), 'backups');
-}
-
 async function main(): Promise<void> {
-  const dbPath = resolveDefaultDbPath();
-  const backupDir = resolveDefaultBackupDir(dbPath);
+  const dbPath = resolveClearFlowDbPath();
+  const backupDir = resolveClearFlowBackupDir({ dbPath });
 
   const uow = new SqliteUnitOfWork(dbPath);
   const ledgerService = new LedgerService(uow);

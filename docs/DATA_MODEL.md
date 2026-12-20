@@ -3,7 +3,7 @@
 ## 1. 存储引擎与运行配置
 
 - **存储引擎**：Node.js v24 内置 `node:sqlite`（`DatabaseSync`），本地单文件持久化。
-- **默认数据库路径**：`./data/clearflow.db`（可通过环境变量 `CLEARFLOW_DB_PATH` 覆盖；测试环境支持 `:memory:` 或临时文件目录）。
+- **默认数据库路径**：`~/.clearflow/clearflow.db`（即 `$HOME/.clearflow/clearflow.db`，可通过环境变量 `CLEARFLOW_DB_PATH` 或 `CLEARFLOW_DATA_DIR` 覆盖；测试环境支持 `:memory:` 或临时文件目录）。
 - **必需 PRAGMA 配置**：
   ```sql
   PRAGMA journal_mode = WAL;
