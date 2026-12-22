@@ -1,7 +1,9 @@
 import { createApp } from './app.ts';
 
 async function main(): Promise<void> {
-  const app = createApp();
+  const app = createApp({
+    host: process.env.HOST?.trim() || '0.0.0.0',
+  });
   let shuttingDown = false;
 
   const shutdown = async (signal: string): Promise<void> => {
@@ -26,7 +28,7 @@ async function main(): Promise<void> {
   });
 
   await app.start();
-  console.log(`ClearFlow running at ${app.baseUrl} (db: ${app.uow.dbPath})`);
+  console.log(`ClearFlow running at ${app.listenUrls.join(', ')} (db: ${app.uow.dbPath})`);
 }
 
 main().catch((err) => {
